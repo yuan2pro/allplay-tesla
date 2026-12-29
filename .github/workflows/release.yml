@@ -25,7 +25,17 @@ jobs:
         env:
           ALLPLAY_SKIP_IDENTITY: "1"
         run: |
-          cmake --install build/release --prefix "$PWD/dist/allplay-tesla"
+          mkdir -p dist
+          # The Docker build embeds /src paths in CMake's install scripts.
+          docker run --rm --platform linux/amd64 --network none \
+            -v "$PWD:/src:ro" \
+            -v "$PWD/build/release:/build" \
+            -v "$PWD/dist:/dist" \
+            -e HOME=/tmp \
+            -e ALLPLAY_SKIP_IDENTITY \
+            --user "$(id -u):$(id -g)" \
+            local/allplay-tesla:native \
+            cmake --install /build --prefix /dist/allplay-tesla
           archive="allplay-tesla-${GITHUB_REF_NAME}.tar.gz"
           tar -C dist -czf "$archive" allplay-tesla
           sha256sum "$archive" > "${archive}.sha256"
