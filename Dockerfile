@@ -1,11 +1,7 @@
 ARG BASE_IMAGE=ubuntu:24.04
 
 FROM ubuntu:18.04 AS qt4-headers
-RUN sed -i \
-        -e 's|http://archive.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' \
-        -e 's|http://security.ubuntu.com/ubuntu|http://old-releases.ubuntu.com/ubuntu|g' \
-        -e 's/ main$/ main universe/' \
-        /etc/apt/sources.list && \
+RUN sed -i -e 's/ main$/ main universe/' /etc/apt/sources.list && \
     apt-get -o Acquire::Retries=2 update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends libqt4-dev && \
     rm -rf /var/lib/apt/lists/*
